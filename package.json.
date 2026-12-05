@@ -1,0 +1,11 @@
+{
+  "name": "forest-proxy",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "@tomphttp/bare-server-node": "^2.0.3",
+    "@titaniumnetwork-dev/ultraviolet": "^3.2.10",
+    "express": "^4.19.2"
+  }
+}
