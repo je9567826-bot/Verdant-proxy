@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verdant</title>
+<style>
+:root{
+  --bg:#0c1511; --panel:rgba(14,28,22,.72); --line:rgba(120,200,160,.22);
+  --mint:#8fd9b0; --mint-d:#5fb88a; --text:#e8f4ee; --muted:#9bb8a8;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;font-family:"Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden}
+#bg{position:fixed;inset:0;background:
+  linear-gradient(rgba(6,14,10,.45),rgba(6,14,10,.6)),
+  url("/bg.jpg") center/cover no-repeat,
+  radial-gradient(ellipse at 50% 30%,#2c5a42,#0c1511 70%);z-index:0}
+nav{position:fixed;left:0;top:0;bottom:0;width:64px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;background:var(--panel);backdrop-filter:blur(10px);border-right:1px solid var(--line)}
+nav button{width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:20px;cursor:pointer}
+nav button:hover,nav button.on{background:rgba(143,217,176,.16);color:var(--mint)}
+nav .sp{flex:1}
+#online{position:fixed;left:80px;top:16px;z-index:5;padding:8px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+#online b{color:var(--mint);margin-left:4px}
+main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-left:64px}
+h1{font-size:clamp(56px,7vw,96px);font-weight:700;letter-spacing:-2px}
+h1 span{color:var(--mint)}
+form{margin-top:28px;width:min(640px,60vw);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 20px;border-radius:999px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px)}
+form:focus-within{border-color:var(--mint)}
+input{flex:1;background:none;border:0;outline:0;color:var(--text);font-size:18px;padding:10px 0}
+form button{width:48px;height:48px;border-radius:50%;border:0;background:var(--mint);color:#07130d;font-size:22px;cursor:pointer}
+form button:hover{background:var(--mint-d)}
+.chips{display:flex;gap:12px;margin-top:22px}
+.chip{padding:12px 20px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:15px;cursor:pointer;backdrop-filter:blur(10px)}
+.chip:hover{border-color:var(--mint);color:var(--mint)}
+.corner{position:fixed;right:24px;bottom:24px;display:flex;gap:10px;z-index:3}
+#view{position:fixed;inset:0 0 0 64px;z-index:4;display:none;flex-direction:column;background:#000}
+#view.open{display:flex}
+#bar{display:flex;gap:8px;padding:8px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center}
+#bar button{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text);cursor:pointer}
+#bar span{flex:1;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+iframe{flex:1;border:0;width:100%;background:#fff}
+@media(max-width:700px){form{width:90vw}.chips{flex-wrap:wrap;justify-content:center}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<nav>
+  <button class="on" title="Home" onclick="closeView()">⌂</button>
+  <button title="Games" onclick="go('https://poki.com')">🎮</button>
+  <button title="Apps" onclick="go('https://www.wikipedia.org')">▦</button>
+  <button title="Browse" onclick="document.getElementById('q').focus()">🌐</button>
+  <button title="Music" onclick="go('https://open.spotify.com')">♫</button>
+  <div class="sp"></div>
+  <button title="Settings">⚙</button>
+</nav>
+<div id="online">Online users:<b id="n">…</b></div>
+<main>
+  <h1>verd<span>ant</span></h1>
+  <form id="f"><input id="q" placeholder="Search or enter a URL" autocomplete="off" autofocus><button>→</button></form>
+  <div class="chips">
+    <button class="chip" onclick="go('https://poki.com')">Games</button>
+    <button class="chip" onclick="go('https://www.wikipedia.org')">Apps</button>
+    <button class="chip" onclick="go('https://open.spotify.com')">Music</button>
+    <button class="chip" onclick="go('https://duckduckgo.com')">Search</button>
+  </div>
+</main>
+<div class="corner">
+  <button class="chip">Credits</button><button class="chip">Discord</button>
+</div>
+<div id="view">
+  <div id="bar"><button onclick="closeView()">✕ Close</button><button onclick="fr.contentWindow.history.back()">←</button><button onclick="fr.contentWindow.history.forward()">→</button><span id="cur"></span></div>
+  <iframe id="fr"></iframe>
+</div>
+<script src="/uv/uv.bundle.js"></script>
+<script src="/uv/uv.config.js"></script>
+<script>
+const fr=document.getElementById("fr"), view=document.getElementById("view");
+function toUrl(v){
+  v=v.trim(); if(!v) return null;
+  if(/^https?:\/\//i.test(v)) return v;
+  if(/^[^\s]+\.[a-z]{2,}(\/.*)?$/i.test(v)) return "https://"+v;
+  return "https://duckduckgo.com/?q="+encodeURIComponent(v);
+}
+async function go(raw){
+  const url=toUrl(raw); if(!url) return;
+  if(!("serviceWorker" in navigator)) return alert("Service workers unsupported (need HTTPS or localhost).");
+  await navigator.serviceWorker.register("/sw.js",{scope:__uv$config.prefix});
+  await navigator.serviceWorker.ready;
+  fr.src=__uv$config.prefix+__uv$config.encodeUrl(url);
+  document.getElementById("cur").textContent=url;
+  view.classList.add("open");
+}
+function closeView(){view.classList.remove("open");fr.src="about:blank"}
+document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();go(document.getElementById("q").value)});
+fetch("/api/online").then(r=>r.json()).then(d=>n.textContent=d.n).catch(()=>{});
+</script>
+</body>
+</html>
